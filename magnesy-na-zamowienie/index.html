@@ -19,7 +19,7 @@
 </script>
 <meta name="theme-color" content="#fdfbf7">
 <link rel="icon" type="image/png" href="../images/magnesowy-swiat-znak.png">
-<link rel="stylesheet" href="../css/style.css?v=20261207-cennik-formularz">
+<link rel="stylesheet" href="../css/style.css?v=20261207-cennik-karty">
 <script src="../js/calendar-pl.js?v=20261108-pl-calendar" defer></script>
 <script src="../js/discounts-order.js?v=20261112-order-delivery-offer" defer></script>
 <script src="../js/script.js?v=20261207-cennik-formularz" defer>
@@ -119,19 +119,24 @@
 </section>
 <section id="cennik" class="section section--soft">
 <div class="wrap">
+<div class="section-heading">
+<h2>Cennik</h2>
+</div>
 <div class="order-price-panel">
+<div class="order-price-card">
 <img class="order-price-photo" src="../images/magnesy-na-zamowienie-zestaw.png" alt="" width="1672" height="941" loading="lazy" decoding="async">
 <div class="order-price-copy">
-<p class="eyebrow">Cennik</p>
-<h2>Fotomagnesy z Twoich zdjęć</h2>
+<h3>Fotomagnesy z Twoich zdjęć</h3>
 <p class="order-unit-price"><strong id="magnet-unit-price">10 zł</strong> <span>za magnes</span></p>
-<p class="order-price-minimum">Minimum 10 sztuk <span>·</span> <strong>100 zł za 10 magnesów</strong></p>
+<p class="order-price-minimum">Minimum 10 sztuk</p>
 <a class="button" id="magnet-order" href="#zamowienie">Zamów magnesy</a>
 </div>
-<div class="order-delivery-offer">
-<p><strong>Darmowa dostawa w Polsce</strong><span>Użyj kodu w zamówieniu</span></p>
-<button class="order-promo-code" type="button" data-launch-code="DOSTAWA" aria-label="Użyj kodu DOSTAWA">DOSTAWA</button>
 </div>
+<aside class="order-delivery-offer" aria-labelledby="order-delivery-title">
+<p class="eyebrow">Kod rabatowy</p>
+<h3 id="order-delivery-title">Darmowa dostawa w Polsce</h3>
+<button class="order-promo-code" type="button" data-launch-code="DOSTAWA" aria-label="Użyj kodu DOSTAWA">DOSTAWA</button>
+</aside>
 </div>
 </div>
 </section>

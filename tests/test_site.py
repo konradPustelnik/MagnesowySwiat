@@ -647,8 +647,11 @@ class BrowserTests(unittest.TestCase):
         d = self.driver
         d.get(self.base + PAGES[2])
         self.assertFalse(d.find_elements(By.CSS_SELECTOR, '#cennik input[type="range"]'))
+        self.assertEqual(d.find_element(By.CSS_SELECTOR, '#cennik h2').text, 'Cennik')
         self.assertEqual(d.find_element(By.ID, 'magnet-unit-price').text, '10 zł')
         self.assertIn('10 sztuk', d.find_element(By.ID, 'cennik').text)
+        self.assertNotIn('100 zł', d.find_element(By.ID, 'cennik').text)
+        self.assertIn('kod rabatowy', d.find_element(By.CSS_SELECTOR, '#cennik aside').text.casefold())
         order = d.find_element(By.ID, 'magnet-order')
         self.assertTrue(order.get_attribute('href').endswith('#zamowienie'))
         promo = d.find_element(By.CSS_SELECTOR, '[data-launch-code="DOSTAWA"]')
@@ -660,8 +663,9 @@ class BrowserTests(unittest.TestCase):
                 self.assertGreaterEqual(promo.rect['height'], 44)
                 d.execute_script('document.getElementById("cennik").scrollIntoView({behavior:"instant"})')
                 top, bottom, header_bottom = d.execute_script(
+                    'const heading=document.querySelector("#cennik h2").getBoundingClientRect();'
                     'const panel=document.querySelector(".order-price-panel").getBoundingClientRect();'
-                    'return [panel.top,panel.bottom,document.querySelector(".site-header").getBoundingClientRect().bottom]'
+                    'return [heading.top,panel.bottom,document.querySelector(".site-header").getBoundingClientRect().bottom]'
                 )
                 self.assertGreaterEqual(top, header_bottom - 1)
                 self.assertLessEqual(bottom, height + 1)

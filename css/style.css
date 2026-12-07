@@ -323,30 +323,29 @@ legend { font-family: var(--serif); font-size: 28px; padding: 0 0 20px; }
 .photo-caption-toggle[aria-expanded="true"] { min-width: 28px; font-size: 17px; line-height: 1; text-decoration: none; }
 .remove-photo { border: 0; background: transparent; color: var(--muted); font-size: 10px; text-decoration: underline; padding: 8px 0 0; }
 #cennik.section { display: flex; align-items: center; padding-block: clamp(12px, 3dvh, 30px); }
-.order-price-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 960px; margin-inline: auto; border: 1px solid var(--gold); background: var(--paper); }
-.order-price-photo { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: center; }
-.order-price-copy { display: grid; align-content: center; justify-items: start; gap: 10px; padding: clamp(20px, 3.5vw, 42px); min-width: 0; }
-.order-price-copy p, .order-price-copy h2, .order-delivery-offer p { margin: 0; }
-.order-price-copy h2 { font-size: clamp(32px, 4vw, 54px); line-height: 1; }
-.order-unit-price { display: flex; align-items: baseline; gap: 8px; }
-.order-unit-price strong { font: 600 clamp(50px, 6vw, 84px)/1 var(--serif); font-variant-numeric: lining-nums; color: var(--gold-dark); }
+#cennik .section-heading { margin: 0 auto clamp(16px, 3dvh, 30px); text-align: center; }
+.order-price-panel { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(12px, 2vw, 24px); max-width: 1040px; margin-inline: auto; }
+.order-price-card { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; gap: clamp(12px, 2vw, 24px); padding: clamp(14px, 2.4vw, 28px); border: 1px solid var(--line); background: var(--paper); }
+.order-price-photo { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; }
+.order-price-copy { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+.order-price-copy p, .order-price-copy h3, .order-delivery-offer p, .order-delivery-offer h3 { margin: 0; }
+.order-price-copy h3 { font-size: clamp(23px, 2.8vw, 36px); line-height: 1.05; }
+.order-unit-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; }
+.order-unit-price strong { font: 600 clamp(46px, 5vw, 72px)/1 var(--serif); font-variant-numeric: lining-nums; color: var(--gold-dark); }
 .order-price-minimum { font-size: 13px; }
-.order-price-minimum span { margin-inline: 3px; }
-.order-price-copy .button { min-height: 44px; margin-top: 2px; }
-.order-delivery-offer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 10px clamp(12px, 3.5vw, 42px); border-top: 1px solid var(--line); background: var(--cream); }
-.order-delivery-offer strong, .order-delivery-offer span { display: block; }
-.order-delivery-offer strong { color: var(--ink); font-size: clamp(13px, 2.2vw, 17px); line-height: 1.3; }
-.order-delivery-offer span { font-size: 12px; }
+.order-price-copy .button { min-height: 44px; padding-inline: clamp(10px, 2vw, 22px); text-align: center; white-space: normal; }
+.order-delivery-offer { display: grid; align-content: center; justify-items: center; gap: 10px; padding: clamp(14px, 2.4vw, 28px); border: 1px solid var(--gold); background: var(--cream); text-align: center; }
+.order-delivery-offer h3 { font-size: clamp(23px, 2.7vw, 35px); line-height: 1.1; }
 .order-promo-code { min-height: 44px; padding: 6px clamp(10px, 3vw, 28px); border: 1px dashed var(--gold-dark); background: var(--paper); color: var(--gold-dark); font: 700 clamp(14px, 2.5vw, 24px)/1.2 var(--sans); letter-spacing: .1em; cursor: pointer; }
 .order-promo-code:hover { background: var(--gold-dark); color: var(--white); }
 .order-promo-code:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 3px; }
 .field input[aria-invalid="true"] { border-color: #9c3d32; }
 .quantity-error { margin: 0; color: #9c3d32; font-size: 13px; font-weight: 600; }
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .order-price-panel { grid-template-columns: minmax(0, 1fr); max-width: 440px; }
-  .order-price-photo { height: clamp(80px, 19dvh, 145px); }
-  .order-price-copy { gap: 6px; padding: 14px; }
-  .order-price-copy h2 { font-size: clamp(28px, 8vw, 36px); }
+  .order-price-card { grid-template-columns: minmax(0, .55fr) minmax(0, 1fr); }
+  .order-price-photo { aspect-ratio: 4 / 5; }
+  .order-price-copy { gap: 5px; }
 }
 
 .quantity-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
