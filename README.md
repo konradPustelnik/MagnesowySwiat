@@ -102,7 +102,7 @@ Oferty mają osobne konfiguracje kodów w `js/discounts-live.js` i `js/discounts
 
 Treści pochodzą z PDF właściciela. Dojazd do 30 km od Limanowej jest w cenie pakietu na żywo; dalszy transport ustalamy indywidualnie. Dodatkowy magnes poza limitem pakietu: 10 zł/szt. Zachowano promocję 20% na pierwsze trzy zlecenia — dostępność potwierdzana przy rezerwacji. Po wykorzystaniu promocji usuń panel `.launch-offer` z podstrony na żywo.
 
-Suwak zamówień ze zdjęć obejmuje 10–200 sztuk co 1 magnes oraz końcową opcję „200+” z wymaganym polem konkretnej ilości 201–10000. Ma uchwyt z logo. Cena jednostkowa w groszach do 200 sztuk to `1200 - ceil((liczba - 10) / 10) * 10`: 10 sztuk po 12,00 zł, 11–20 po 11,90 zł, 21–30 po 11,80 zł, aż do 191–200 po 10,10 zł. Powyżej 200 sztuk cena bazowa wynosi 10,00 zł/szt. Bez poprawnej ilości w opcji 200+ nie można przejść przyciskiem do zamówienia, a suma nie jest wyświetlana. Suma to liczba sztuk pomnożona przez cenę jednostkową; dostawa jest liczona oddzielnie. Obliczenia używają pełnych groszy, a ceny są wyświetlane z dwoma miejscami po przecinku. Przycisk pod suwakiem przenosi ilość do formularza. [Analiza cen](docs/cennik-na-zamowienie.md) jest wcześniejszą propozycją, a nie aktualnym cennikiem.
+Cena bazowa fotomagnesu to 10 zł za sztukę. Minimalne zamówienie to 10 sztuk. Klient podaje ilość w formularzu, a podsumowanie liczy cenę ze zsumowanej liczby kopii. Koszt dostawy jest osobny, z możliwością darmowej dostawy w Polsce przy użyciu kodu `DOSTAWA`. [Analiza cen](docs/cennik-na-zamowienie.md) dokumentuje wcześniejszą propozycję.
 
 Do uzupełnienia pozostają:
 

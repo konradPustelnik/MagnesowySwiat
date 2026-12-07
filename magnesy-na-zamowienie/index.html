@@ -19,10 +19,10 @@
 </script>
 <meta name="theme-color" content="#fdfbf7">
 <link rel="icon" type="image/png" href="../images/magnesowy-swiat-znak.png">
-<link rel="stylesheet" href="../css/style.css?v=20261120-photo-caption-toggle">
+<link rel="stylesheet" href="../css/style.css?v=20261207-stala-cena">
 <script src="../js/calendar-pl.js?v=20261108-pl-calendar" defer></script>
 <script src="../js/discounts-order.js?v=20261112-order-delivery-offer" defer></script>
-<script src="../js/script.js?v=20261120-photo-caption-toggle" defer>
+<script src="../js/script.js?v=20261207-stala-cena" defer>
 </script>
 </head>
 <body class="page-order">
@@ -119,36 +119,21 @@
 </section>
 <section id="cennik" class="section section--soft">
 <div class="wrap">
-<div class="pricing-intro order-pricing-intro">
 <div class="section-heading">
-<p class="eyebrow">Cennik magnesów na zamówienie</p>
-<h2>Im więcej magnesów, tym korzystniejsza cena!</h2>
-<p>Wybierz liczbę magnesów za pomocą suwaka i sprawdź, ile zapłacisz za swoje zamówienie. Im więcej zamawiasz, tym mniej płacisz za sztukę!</p>
+<p class="eyebrow">Cennik</p>
+<h2>Fotomagnesy na zamówienie</h2>
 </div>
-<aside class="launch-offer order-delivery-offer" aria-label="Rabat na darmową dostawę">
-<div>
-<p class="eyebrow">Kod rabatowy</p>
-<p class="launch-title">Darmowa dostawa na terenie Polski</p>
-<p class="launch-description">Wpisz kod DOSTAWA w formularzu zamówienia, aby skorzystać z darmowej dostawy.</p>
-<button class="text-link" type="button" data-launch-code="DOSTAWA">Użyj kodu DOSTAWA →</button>
+<div class="order-pricing-grid">
+<div class="order-price-card">
+<p class="order-unit-price"><strong id="magnet-unit-price">10 zł</strong> <span>za magnes</span></p>
+<p>Minimalne zamówienie to 10 sztuk.</p>
+<a class="button" id="magnet-order" href="#zamowienie">Zamów magnesy</a>
 </div>
+<aside class="order-price-card order-delivery-offer" aria-labelledby="order-delivery-title">
+<h3 id="order-delivery-title">Darmowa dostawa</h3>
+<p>Na terenie Polski z kodem promocyjnym</p>
+<button class="order-promo-code" type="button" data-launch-code="DOSTAWA" aria-label="Użyj kodu DOSTAWA">DOSTAWA</button>
 </aside>
-</div>
-<div class="quantity-calculator" data-quantity-calculator>
-<label for="magnet-quantity">Liczba magnesów: <output id="magnet-count" for="magnet-quantity">10</output></label>
-<input id="magnet-quantity" type="range" min="10" max="201" step="1" value="10">
-<div class="quantity-range-labels"><span>10 szt.</span><span>200+ szt.</span></div>
-<div id="magnet-bulk-field" class="field" hidden>
-<label for="magnet-bulk-quantity">Podaj konkretną liczbę magnesów *</label>
-<input id="magnet-bulk-quantity" type="number" min="201" max="10000" step="1" inputmode="numeric" disabled>
-</div>
-<div class="quantity-totals" aria-live="polite" aria-atomic="true">
-<p>Cena za sztukę <strong id="magnet-unit-price">12,00 zł</strong></p>
-<p>Razem za magnesy <strong id="magnet-total-price">120,00 zł</strong></p>
-</div>
-<p id="magnet-discount-note" class="field-hint" role="status"></p>
-<a class="button" id="magnet-order" data-quantity="10" href="#zamowienie">Zamów 10 magnesów</a>
-<noscript><p>Do przeliczania ceny suwakiem potrzebny jest JavaScript. Podaj liczbę magnesów w formularzu, a potwierdzimy cenę mailowo.</p></noscript>
 </div>
 </div>
 </section>

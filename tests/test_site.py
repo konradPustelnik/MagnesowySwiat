@@ -642,59 +642,22 @@ class BrowserTests(unittest.TestCase):
         link.send_keys('\ue007')
         WebDriverWait(d, 5).until(lambda browser: browser.current_url.rstrip('/') == target.replace('index.html', '').rstrip('/'))
 
-    def test_quantity_choices_and_mobile_layout(self):
+    def test_fixed_order_pricing_and_mobile_layout(self):
         from selenium.webdriver.common.by import By
         d = self.driver
         d.get(self.base + PAGES[2])
-        d.execute_script('document.documentElement.style.scrollBehavior="auto"')
-        cases = [(10, 12), (11, 11.9), (19, 11.9), (20, 11.9), (21, 11.8), (29, 11.8), (30, 11.8), (189, 10.2), (190, 10.2), (191, 10.1), (199, 10.1), (200, 10.1)]
-        for count, price in cases:
-            value = str(count)
-            d.execute_script('const s=document.getElementById("magnet-quantity"); s.value=arguments[0]; s.dispatchEvent(new Event("input",{bubbles:true}))', value)
-            self.assertEqual(d.find_element(By.ID, 'magnet-count').text, value)
-            self.assertEqual(d.find_element(By.ID, 'magnet-unit-price').text, f'{price:.2f} zł'.replace('.', ','))
-            total = d.find_element(By.ID, 'magnet-total-price').text.replace('\u00a0', '').replace(' ', '')
-            self.assertEqual(total, f'{count * price:.2f}zł'.replace('.', ','))
-            link = d.find_element(By.ID, 'magnet-order')
-            d.execute_script('arguments[0].scrollIntoView({block:"center",behavior:"instant"})', link)
-            link.click()
-            self.assertEqual(d.find_element(By.ID, 'f-quantity').get_attribute('value'), value)
-            self.assertTrue(d.current_url.endswith('#zamowienie'))
-        slider = d.find_element(By.ID, 'magnet-quantity')
-        from selenium.webdriver.common.keys import Keys
-        d.execute_script('arguments[0].scrollIntoView({block:"center",behavior:"instant"})', slider)
-        slider.send_keys(Keys.HOME)
-        slider.send_keys(Keys.ARROW_RIGHT)
-        self.assertEqual(slider.get_attribute('value'), '11')
-        self.assertEqual(d.find_element(By.ID, 'magnet-count').text, '11')
-        slider.send_keys(Keys.END)
-        slider.send_keys(Keys.ARROW_RIGHT)
-        self.assertEqual(slider.get_attribute('value'), '201')
-        self.assertEqual(slider.get_attribute('step'), '1')
-        bulk = d.find_element(By.ID, 'magnet-bulk-quantity')
-        self.assertTrue(bulk.is_displayed())
-        self.assertFalse(d.execute_script('return arguments[0].checkValidity()', bulk))
+        self.assertFalse(d.find_elements(By.CSS_SELECTOR, '#cennik input[type="range"]'))
+        self.assertEqual(d.find_element(By.ID, 'magnet-unit-price').text, '10 zł')
+        self.assertIn('10 sztuk', d.find_element(By.ID, 'cennik').text)
         order = d.find_element(By.ID, 'magnet-order')
-        d.execute_script('arguments[0].click()', order)
-        self.assertEqual(d.switch_to.active_element.get_attribute('id'), 'magnet-bulk-quantity')
-        for value in ['200', '10001', '201', '357']:
-            bulk.clear(); bulk.send_keys(value)
-            valid = value in ['201', '357']
-            self.assertEqual(d.execute_script('return arguments[0].checkValidity()', bulk), valid)
-            if valid:
-                self.assertEqual(d.find_element(By.ID, 'magnet-unit-price').text, '10,00 zł')
-                self.assertEqual(d.find_element(By.ID, 'magnet-total-price').text.replace('\u00a0','').replace(' ',''), f'{int(value)*10},00zł')
-                d.execute_script('arguments[0].click()', order)
-                self.assertEqual(d.find_element(By.ID, 'f-quantity').get_attribute('value'), value)
-            else:
-                self.assertEqual(d.find_element(By.ID, 'magnet-total-price').text, '—')
-        self.assertFalse(d.find_elements(By.ID, 'magnet-price-rule'))
+        self.assertTrue(order.get_attribute('href').endswith('#zamowienie'))
+        promo = d.find_element(By.CSS_SELECTOR, '[data-launch-code="DOSTAWA"]')
         try:
             for width in [1440, 390, 320]:
                 d.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {'width': width, 'height': 900, 'deviceScaleFactor': 1, 'mobile': width < 600})
                 self.assertLessEqual(d.execute_script('return document.documentElement.scrollWidth'), width + 1)
-                for link in d.find_elements(By.CSS_SELECTOR, '[data-quantity]'):
-                    self.assertGreaterEqual(link.rect['height'], 44)
+                self.assertGreaterEqual(order.rect['height'], 44)
+                self.assertGreaterEqual(promo.rect['height'], 44)
                 d.execute_script('document.getElementById("cennik").scrollIntoView({behavior:"instant"})')
                 artifacts = Path(__file__).parent / 'artifacts'
                 artifacts.mkdir(exist_ok=True)
@@ -702,7 +665,7 @@ class BrowserTests(unittest.TestCase):
         finally:
             d.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
 
-    def test_discount_code_dialog_and_calculator(self):
+    def test_discount_code_dialog(self):
         from selenium.webdriver.common.by import By
         from selenium.webdriver.support.ui import WebDriverWait
         d = self.driver
@@ -713,9 +676,7 @@ class BrowserTests(unittest.TestCase):
             if page == PAGES[2]:
                 field = d.find_element(By.ID, 'f-discount-code')
                 promo = d.find_element(By.CSS_SELECTOR, '[data-launch-code="DOSTAWA"]')
-                heading = d.find_element(By.CSS_SELECTOR, '#cennik .order-pricing-intro .section-heading')
-                self.assertGreater(promo.rect['x'], heading.rect['x'] + heading.rect['width'] - 1)
-                self.assertIn('Im więcej magnesów', d.find_element(By.CSS_SELECTOR, '#cennik h2').text)
+                self.assertEqual(promo.text, "DOSTAWA")
                 promo.click()
                 self.assertTrue(d.find_element(By.ID, 'info-dialog').get_attribute('open'))
                 self.assertEqual(d.find_element(By.ID, 'info-title').text, 'Darmowa dostawa')
@@ -723,7 +684,6 @@ class BrowserTests(unittest.TestCase):
                 self.assertIn('discount-valid', field.get_attribute('class').split())
                 self.assertEqual(d.find_element(By.NAME, 'Darmowa dostawa').get_attribute('value'), 'Tak')
                 self.assertEqual(d.find_element(By.NAME, 'Rabat (%)').get_attribute('value'), '0')
-                self.assertEqual(d.find_element(By.ID, 'magnet-total-price').text, '120,00 zł')
                 d.find_element(By.CSS_SELECTOR, '#info-dialog [data-close]').click()
                 field.clear()
                 field.send_keys('D')
@@ -737,7 +697,7 @@ class BrowserTests(unittest.TestCase):
                 d.execute_async_script('setTimeout(arguments[0], 450)')
                 self.assertFalse(d.find_element(By.ID, 'info-dialog').get_attribute('open'))
                 self.assertEqual(d.find_element(By.NAME, 'Rabat (%)').get_attribute('value'), '0')
-                self.assertEqual(d.find_element(By.ID, 'magnet-unit-price').text, '12,00 zł')
+                self.assertEqual(d.find_element(By.ID, 'magnet-unit-price').text, '10 zł')
                 self.assertEqual(d.find_element(By.ID, 'discount-status').text, '')
                 field.clear()
                 # Synthetic order code exists only in this test, never in production.
@@ -766,12 +726,6 @@ class BrowserTests(unittest.TestCase):
                 field.send_keys(' ')
                 d.execute_async_script('setTimeout(arguments[0], 450)')
                 self.assertFalse(d.find_element(By.ID, 'info-dialog').get_attribute('open'))
-            if page == PAGES[2]:
-                self.assertEqual(d.find_element(By.ID, 'magnet-unit-price').text, '9,60 zł')
-                self.assertEqual(d.find_element(By.ID, 'magnet-total-price').text, '96,00 zł')
-                d.execute_script('const s=document.getElementById("magnet-quantity");s.value=200;s.dispatchEvent(new Event("input"))')
-                self.assertEqual(d.find_element(By.ID, 'magnet-unit-price').text, '8,08 zł')
-                self.assertEqual(d.find_element(By.ID, 'magnet-total-price').text.replace('\u00a0', ''), '1616,00 zł')
             field.clear()
             field.send_keys('invalid')
             d.execute_script('arguments[0].blur()', field)
@@ -780,7 +734,7 @@ class BrowserTests(unittest.TestCase):
             self.assertEqual(d.find_element(By.NAME, 'Rabat (%)').get_attribute('value'), '0')
             self.assertEqual(d.find_element(By.ID, 'discount-status').text, '')
             if page == PAGES[2]:
-                self.assertEqual(d.find_element(By.ID, 'magnet-unit-price').text, '10,10 zł')
+                self.assertEqual(d.find_element(By.ID, 'magnet-unit-price').text, '10 zł')
             # Configuration remains editable without changing the mechanism.
             d.execute_script('window[arguments[0]]=[{code:"nowy",percent:15}]', config_name)
             field.clear(); field.send_keys('nowy')
@@ -1070,7 +1024,7 @@ class BrowserTests(unittest.TestCase):
             self.assertIn('Napis',summary.text)
             self.assertIn('simea',summary.text)
             self.assertIn('Razem za magnesy',summary.text)
-            self.assertIn('120,00 zł',summary.text)
+            self.assertIn('100,00 zł',summary.text)
             self.assertNotIn('data',summary.text.lower())
             d.find_element(By.CSS_SELECTOR,'#order-summary-dialog [data-close]').click()
             d.execute_script("arguments[0].value=8;arguments[0].dispatchEvent(new Event('input'))",two_counts[0])
@@ -1139,7 +1093,7 @@ class BrowserTests(unittest.TestCase):
             self.assertIn('10 szt.',summary.text)
             self.assertIn('test.png — 8 szt.',summary.text)
             self.assertIn('Razem za magnesy',summary.text)
-            self.assertIn('120,00 zł',summary.text)
+            self.assertIn('100,00 zł',summary.text)
             self.assertIn('napis: simea',summary.text)
             self.assertIn('napis: simeaa',summary.text)
             self.assertIn('third.png — 1 szt. — bez napisu',summary.text)

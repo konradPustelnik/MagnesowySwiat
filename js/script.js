@@ -245,7 +245,6 @@ if (discountInput) {
     discountInput.classList.toggle('discount-valid', Boolean(match));
     discountInput.removeAttribute('aria-invalid');
     document.getElementById('discount-status').textContent = '';
-    document.dispatchEvent(new Event('magnet-discount-change'));
     return match;
   };
   const showDiscountNotice = () => {
@@ -286,46 +285,9 @@ if (discountInput) {
   form.addEventListener('reset', () => { clearTimeout(discountNoticeTimer); lastNotifiedCode = ''; setTimeout(applyDiscount, 0); });
   applyDiscount();
 }
-const magnetSlider = document.getElementById('magnet-quantity');
-const magnetUnitPriceGrosze = count => count > 200 ? 1000 : 1200 - Math.ceil((count - 10) / 10) * 10;
-const discountedMagnetUnitPriceGrosze = count => Math.round(magnetUnitPriceGrosze(count) * (100 - discountPercent) / 100);
+const magnetUnitPriceGrosze = 1000;
+const discountedMagnetUnitPriceGrosze = () => Math.round(magnetUnitPriceGrosze * (100 - discountPercent) / 100);
 const formatMagnetPrice = cents => new Intl.NumberFormat('pl-PL', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(cents / 100) + ' zł';
-if (magnetSlider) {
-  const bulkQuantity = document.getElementById('magnet-bulk-quantity');
-  const updateMagnetPrice = () => {
-    const bulk = Number(magnetSlider.value) === 201;
-    document.getElementById('magnet-bulk-field').hidden = !bulk;
-    bulkQuantity.disabled = !bulk;
-    bulkQuantity.required = bulk;
-    const valid = !bulk || bulkQuantity.checkValidity();
-    const count = bulk ? Number(bulkQuantity.value) : Number(magnetSlider.value);
-    const discountedUnitGrosze = discountedMagnetUnitPriceGrosze(count);
-    const unitPrice = discountedUnitGrosze / 100;
-    document.getElementById('magnet-count').value = bulk ? '200+' : count;
-    document.getElementById('magnet-unit-price').textContent = formatMagnetPrice(discountedUnitGrosze);
-    document.getElementById('magnet-total-price').textContent = valid ? formatMagnetPrice(count * discountedUnitGrosze) : '—';
-    document.getElementById('magnet-discount-note').textContent = discountPercent ? `Cena po rabacie ${discountPercent}%.` : '';
-    const order = document.getElementById('magnet-order');
-    order.dataset.quantity = valid ? count : '';
-    order.textContent = valid ? `Zamów ${count} magnesów` : 'Podaj liczbę magnesów';
-    magnetSlider.setAttribute('aria-valuetext', bulk ? 'Powyżej 200 magnesów — podaj konkretną liczbę' : `${count} magnesów, ${unitPrice} zł za sztukę`);
-  };
-  magnetSlider.addEventListener('input', updateMagnetPrice);
-  bulkQuantity.addEventListener('input', updateMagnetPrice);
-  document.addEventListener('magnet-discount-change', updateMagnetPrice);
-  updateMagnetPrice();
-}
-document.querySelectorAll('[data-quantity]').forEach(link => link.addEventListener('click', event => {
-  if (!link.dataset.quantity) {
-    event.preventDefault();
-    const bulkQuantity = document.getElementById('magnet-bulk-quantity');
-    bulkQuantity.focus(); bulkQuantity.reportValidity();
-    return;
-  }
-  const quantityField = document.getElementById('f-quantity');
-  quantityField.value = link.dataset.quantity;
-  quantityField.dispatchEvent(new Event('input', { bubbles: true }));
-}));
 const date = document.getElementById('f-date');
 if (date) {
   const picker = document.getElementById('date-picker');
@@ -565,7 +527,7 @@ document.querySelectorAll('form[data-inquiry="order"]').forEach(form => {
       ['Adres e-mail', fieldValue('f-email')],
       ['Telefon', fieldValue('f-phone') || 'Nie podano'],
       ['Liczba magnesów', `${copiesTotal} szt.`],
-      ['Razem za magnesy', formatMagnetPrice(copiesTotal * discountedMagnetUnitPriceGrosze(copiesTotal))],
+      ['Razem za magnesy', formatMagnetPrice(copiesTotal * discountedMagnetUnitPriceGrosze())],
       ...(!captionsDiffer ? [['Napis', fieldValue('f-caption') || 'Nie podano']] : []),
       ['Kod rabatowy', fieldValue('f-discount-code') || 'Nie podano'],
       ['Miejscowość', fieldValue('f-delivery-town') || 'Nie podano'],
