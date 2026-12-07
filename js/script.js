@@ -344,9 +344,23 @@ const quantity = document.getElementById('f-quantity');
 const sharedCaption = document.getElementById('f-caption');
 const photoPicker = document.getElementById('photo-picker');
 const photoPickerLabel = document.getElementById('photo-picker-label');
+if (quantity) {
+  const quantityError = document.getElementById('quantity-error');
+  const validateQuantityMinimum = () => {
+    const belowMinimum = quantity.validity.rangeUnderflow;
+    const message = belowMinimum ? 'Minimalne zamówienie to 10 magnesów.' : '';
+    quantity.setCustomValidity(message);
+    if (belowMinimum) quantity.setAttribute('aria-invalid', 'true');
+    else quantity.removeAttribute('aria-invalid');
+    quantityError.textContent = message;
+  };
+  quantity.addEventListener('input', validateQuantityMinimum);
+  quantity.addEventListener('invalid', validateQuantityMinimum);
+  quantity.form.addEventListener('reset', () => setTimeout(validateQuantityMinimum, 0));
+}
 function defaultPhotoCount() {
   const requested = quantity.valueAsNumber;
-  return photos.length === 1 && Number.isInteger(requested) && requested >= 1 && requested <= 10000 ? requested : 1;
+  return photos.length === 1 && Number.isInteger(requested) && requested >= Number(quantity.min) && requested <= Number(quantity.max) ? requested : 1;
 }
 function photoCaption(item) {
   return item.captionEnabled ? item.caption.trim() : '';
@@ -573,7 +587,7 @@ document.querySelectorAll('form[data-inquiry="order"]').forEach(form => {
     }
     const requestedQuantity = Number(quantity.value);
     const copiesTotal = photos.reduce((sum, item) => sum + item.count, 0);
-    if (requestedQuantity < 10 || copiesTotal < 10) {
+    if (copiesTotal < Number(quantity.min)) {
       event.preventDefault();
       confirmedSubmission = false;
       const message = `Minimalne zamówienie to 10 magnesów. Wpisano ${requestedQuantity} szt., a zdjęcia mają łącznie ${copiesTotal} szt.`;
