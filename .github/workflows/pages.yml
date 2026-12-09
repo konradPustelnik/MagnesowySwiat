@@ -23,6 +23,19 @@ jobs:
       - name: Check production pages, assets and forms
         run: python3 tests/test_site.py StaticTests -v
 
+      - name: Prepare production files
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cp index.html magnesy-na-zywo.html magnesy-na-zamowienie.html CNAME robots.txt sitemap.xml regulamin.pdf polityka-prywatnosci.pdf "$RUNNER_TEMP/site/"
+          cp -R css js images magnesy-na-zywo magnesy-na-zamowienie "$RUNNER_TEMP/site/"
+      - name: Upload website
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/site
+
   publish:
     if: github.event_name != 'pull_request'
     needs: check
@@ -39,16 +52,6 @@ jobs:
       - uses: actions/checkout@v6
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Prepare production files
-        run: |
-          mkdir -p "$RUNNER_TEMP/site"
-          cp index.html magnesy-na-zywo.html magnesy-na-zamowienie.html CNAME robots.txt sitemap.xml regulamin.pdf polityka-prywatnosci.pdf "$RUNNER_TEMP/site/"
-          cp -R css js images magnesy-na-zywo magnesy-na-zamowienie "$RUNNER_TEMP/site/"
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v4
-        with:
-          name: github-pages
-          path: ${{ runner.temp }}/site
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
