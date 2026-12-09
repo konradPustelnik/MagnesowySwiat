@@ -346,6 +346,7 @@ legend { font-family: var(--serif); font-size: 28px; padding: 0 0 20px; }
   .order-price-card { grid-template-columns: minmax(0, .55fr) minmax(0, 1fr); }
   .order-price-photo { aspect-ratio: 4 / 5; }
   .order-price-copy { gap: 4px; }
+  .order-price-copy h3 { font-size: clamp(17px, 4.7vw, 23px); overflow-wrap: anywhere; }
   .order-price-minimum { line-height: 1.35; }
 }
 
