@@ -4,28 +4,38 @@ if (reviewSection) {
   const track = reviewSection.querySelector('.home-review-track');
   const cards = [...track.querySelectorAll('.home-review')];
   if (cards.length > 1) {
-    const makePreview = card => {
+    const makePreview = (card, className) => {
       const preview = card.cloneNode(true);
-      preview.classList.add('home-review-preview');
+      preview.classList.add('home-review-preview', className);
       preview.setAttribute('aria-hidden', 'true');
       preview.inert = true;
       return preview;
     };
-    track.prepend(makePreview(cards.at(-1)));
-    track.append(makePreview(cards[0]));
+    const wrapStart = makePreview(cards.at(-1), 'home-review-wrap-start');
+    const wrapEnd = makePreview(cards[0], 'home-review-wrap-end');
+    track.prepend(makePreview(cards.at(-2), 'home-review-edge'), wrapStart);
+    track.append(wrapEnd, makePreview(cards[1], 'home-review-edge'));
+    const slides = [wrapStart, ...cards, wrapEnd];
 
     const controls = reviewSection.querySelector('.home-review-controls');
     const previous = controls.querySelector('[data-review-previous]');
     const next = controls.querySelector('[data-review-next]');
     const dotList = controls.querySelector('.home-review-dots');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let active = 0;
+    let active = 1;
     let target = null;
-    const position = index => cards[index].offsetLeft - cards[0].offsetLeft;
+    let settleTimer;
+    const position = index => {
+      const card = slides[index];
+      return card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+    };
+    const realIndex = index => ((index + cards.length - 1) % cards.length) + 1;
+    const scrollTo = (index, behavior) => track.scrollTo({ left: position(index), behavior });
     const goTo = index => {
-      if (index < 0 || index >= cards.length) return;
+      if (index < 0 || index >= slides.length) return;
       target = index;
-      track.scrollTo({ left: position(index), behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      scrollTo(index, reducedMotion.matches ? 'instant' : 'smooth');
+      if (reducedMotion.matches) settle();
     };
     const dots = cards.map((card, index) => {
       const dot = document.createElement('button');
@@ -33,26 +43,52 @@ if (reviewSection) {
       dot.className = 'home-review-dot';
       dot.setAttribute('aria-label', `Przejdź do opinii ${index + 1}`);
       dot.setAttribute('aria-controls', track.id);
-      dot.addEventListener('click', () => goTo(index));
+      dot.addEventListener('click', () => goTo(index + 1));
       dotList.append(dot);
       return dot;
     });
     const updateControls = () => {
-      active = cards.reduce((nearest, card, index) =>
+      active = slides.reduce((nearest, card, index) =>
         Math.abs(position(index) - track.scrollLeft) < Math.abs(position(nearest) - track.scrollLeft)
           ? index : nearest, 0);
-      if (target === active) target = null;
-      previous.setAttribute('aria-disabled', String(active === 0));
-      next.setAttribute('aria-disabled', String(active === cards.length - 1));
-      dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index === active)));
+      dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index + 1 === realIndex(active))));
     };
-    previous.addEventListener('click', () => goTo((target ?? active) - 1));
-    next.addEventListener('click', () => goTo((target ?? active) + 1));
-    track.addEventListener('scroll', updateControls, { passive: true });
-    track.addEventListener('scrollend', () => { target = null; });
+    function settle() {
+      clearTimeout(settleTimer);
+      updateControls();
+      target = null;
+      const original = realIndex(active);
+      if (original !== active) {
+        // The neighboring cards match at both positions, so the reset is invisible.
+        scrollTo(original, 'instant');
+        updateControls();
+      }
+    }
+    const step = direction => {
+      const index = target ?? active;
+      goTo(index + direction);
+    };
+    previous.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    track.addEventListener('scroll', () => {
+      updateControls();
+      if (!('onscrollend' in track)) {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(settle, 160);
+      }
+    }, { passive: true });
+    track.addEventListener('scrollend', settle);
     track.addEventListener('pointerdown', () => { target = null; });
-    new ResizeObserver(updateControls).observe(track);
+    let trackWidth = track.clientWidth;
+    new ResizeObserver(() => {
+      if (track.clientWidth === trackWidth) return;
+      trackWidth = track.clientWidth;
+      target = null;
+      scrollTo(realIndex(active), 'instant');
+      updateControls();
+    }).observe(track);
     controls.hidden = false;
+    scrollTo(active, 'instant');
     updateControls();
   }
 }
