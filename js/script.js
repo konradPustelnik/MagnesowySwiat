@@ -7,8 +7,10 @@ if (reviewSection) {
     const makePreview = (card, className) => {
       const preview = card.cloneNode(true);
       preview.classList.add('home-review-preview', className);
-      preview.setAttribute('aria-hidden', 'true');
-      preview.inert = true;
+      preview.setAttribute('role', 'presentation');
+      preview.querySelector('.home-review-heading').inert = true;
+      preview.querySelector('blockquote').inert = true;
+      preview.querySelector('.home-review-source a').tabIndex = -1;
       return preview;
     };
     const wrapStart = makePreview(cards.at(-1), 'home-review-wrap-start');
