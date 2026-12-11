@@ -20,7 +20,6 @@ if (reviewSection) {
     const controls = reviewSection.querySelector('.home-review-controls');
     const previous = controls.querySelector('[data-review-previous]');
     const next = controls.querySelector('[data-review-next]');
-    const dotList = controls.querySelector('.home-review-dots');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let active = 1;
     let target = null;
@@ -37,31 +36,20 @@ if (reviewSection) {
       scrollTo(index, reducedMotion.matches ? 'instant' : 'smooth');
       if (reducedMotion.matches) settle();
     };
-    const dots = cards.map((card, index) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'home-review-dot';
-      dot.setAttribute('aria-label', `Przejdź do opinii ${index + 1}`);
-      dot.setAttribute('aria-controls', track.id);
-      dot.addEventListener('click', () => goTo(index + 1));
-      dotList.append(dot);
-      return dot;
-    });
-    const updateControls = () => {
+    const updateActiveSlide = () => {
       active = slides.reduce((nearest, card, index) =>
         Math.abs(position(index) - track.scrollLeft) < Math.abs(position(nearest) - track.scrollLeft)
           ? index : nearest, 0);
-      dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index + 1 === realIndex(active))));
     };
     function settle() {
       clearTimeout(settleTimer);
-      updateControls();
+      updateActiveSlide();
       target = null;
       const original = realIndex(active);
       if (original !== active) {
         // The neighboring cards match at both positions, so the reset is invisible.
         scrollTo(original, 'instant');
-        updateControls();
+        updateActiveSlide();
       }
     }
     const step = direction => {
@@ -71,7 +59,7 @@ if (reviewSection) {
     previous.addEventListener('click', () => step(-1));
     next.addEventListener('click', () => step(1));
     track.addEventListener('scroll', () => {
-      updateControls();
+      updateActiveSlide();
       if (!('onscrollend' in track)) {
         clearTimeout(settleTimer);
         settleTimer = setTimeout(settle, 160);
@@ -85,11 +73,11 @@ if (reviewSection) {
       trackWidth = track.clientWidth;
       target = null;
       scrollTo(realIndex(active), 'instant');
-      updateControls();
+      updateActiveSlide();
     }).observe(track);
     controls.hidden = false;
     scrollTo(active, 'instant');
-    updateControls();
+    updateActiveSlide();
   }
 }
 
