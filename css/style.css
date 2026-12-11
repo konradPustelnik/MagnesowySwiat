@@ -720,8 +720,9 @@ dialog::backdrop { background: rgba(31,29,24,.64); }
 .page-home #o-nas .editorial { display: flex; flex-direction: column; gap: 30px; text-align: center; }
 .page-home #o-nas .editorial-copy { width: min(100%, 900px); margin-inline: auto; }
 .page-home #o-nas .editorial-copy p:not(.eyebrow) { max-width: 850px; margin-inline: auto; }
-.home-reviews { padding-block: clamp(40px, 6vw, 72px); }
-.home-review-summary { margin-top: 12px; }
+.home-reviews { padding-block: clamp(16px, 4dvh, 32px); }
+.home-reviews h2 { font-size: clamp(34px, 4vw, 48px); }
+.home-review-summary { display: inline-block; margin-top: 8px; }
 .home-review-summary-score {
   display: flex;
   flex-wrap: wrap;
@@ -729,16 +730,16 @@ dialog::backdrop { background: rgba(31,29,24,.64); }
   justify-content: center;
   column-gap: 12px;
 }
-.home-review-summary-score strong { font: 600 38px/1.1 var(--serif); }
+.home-review-summary-score strong { font: 600 clamp(30px, 5dvh, 38px)/1.1 var(--serif); }
 .home-review-scale { color: var(--muted); font: 500 15px var(--sans); }
-.home-review-summary p { margin-top: 4px; font-size: 13px; }
+.home-review-summary-count { display: block; margin-top: 2px; color: var(--gold-dark); font-size: 13px; }
 .home-review-track {
   --review-width: clamp(72%, 440px, 92%);
   position: relative;
   display: flex;
   gap: clamp(12px, 2vw, 20px);
   max-width: 1000px;
-  margin: 24px auto 0;
+  margin: clamp(10px, 2.5dvh, 18px) auto 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -750,7 +751,7 @@ dialog::backdrop { background: rgba(31,29,24,.64); }
   flex: 0 0 var(--review-width);
   flex-direction: column;
   scroll-snap-align: center;
-  padding: clamp(20px, 4vw, 36px);
+  padding: clamp(12px, 3dvh, 24px) clamp(14px, 3vw, 28px);
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--paper);
@@ -760,9 +761,9 @@ dialog::backdrop { background: rgba(31,29,24,.64); }
 .home-review-avatar {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: 0 auto 8px;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 4px;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--cream);
@@ -770,8 +771,8 @@ dialog::backdrop { background: rgba(31,29,24,.64); }
   font-weight: 700;
   object-fit: cover;
 }
-.home-review-rating { color: var(--gold-dark); font-size: 19px; letter-spacing: .14em; }
-.home-review blockquote { margin: 12px 0 16px; }
+.home-review-rating { color: var(--gold-dark); font-size: 19px; line-height: 1.3; letter-spacing: .14em; }
+.home-review blockquote { margin: 6px 0 10px; line-height: 1.55; }
 .home-review figcaption { margin-top: auto; }
 .home-review figcaption span { display: block; color: var(--muted); font-size: 12px; }
 .home-review-controls, .home-review-dots {
@@ -779,7 +780,7 @@ dialog::backdrop { background: rgba(31,29,24,.64); }
   align-items: center;
   justify-content: center;
 }
-.home-review-controls { gap: 12px; margin-top: 20px; }
+.home-review-controls { gap: clamp(4px, 2vw, 12px); margin-top: clamp(6px, 2dvh, 14px); }
 .home-review-arrow, .home-review-dot {
   display: grid;
   place-items: center;
@@ -797,10 +798,16 @@ dialog::backdrop { background: rgba(31,29,24,.64); }
 .home-review-arrow:hover:not([aria-disabled="true"]) { border-color: var(--gold-dark); }
 .home-review-arrow[aria-disabled="true"] { opacity: .45; cursor: default; }
 .home-review-dots { flex-wrap: wrap; }
-.home-review-dot { width: 32px; height: 36px; border: 0; background: transparent; }
+.home-review-dot { width: clamp(22px, 6vw, 32px); height: 36px; border: 0; background: transparent; }
 .home-review-dot::before { content: ''; width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 50%; }
 .home-review-dot[aria-current="true"]::before { background: currentColor; }
-.home-reviews .button { margin-top: 24px; }
+@media (max-height: 560px) {
+  .home-reviews { padding-block: 10px; }
+  .home-review-summary { margin-top: 4px; }
+  .home-review-track { margin-top: 8px; }
+  .home-review { padding-block: 8px; }
+  .home-review-controls { margin-top: 6px; }
+}
 @media (max-width: 980px) { .hero--home .hero-grid { gap: 28px; } }
 @media (max-width: 680px) {
  .hero--home { padding-top: 16px; }
