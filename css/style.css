@@ -802,7 +802,7 @@ dialog::backdrop { background: rgba(31,29,24,.64); }
 }
 .home-review-rating { color: var(--gold-dark); font-size: 19px; line-height: 1.3; letter-spacing: .14em; }
 .home-review-heading .home-review-rating {
-  justify-self: end;
+  justify-self: center;
   font-size: clamp(12px, 1.5vw, 16px);
   letter-spacing: .05em;
   white-space: nowrap;
