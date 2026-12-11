@@ -1,4 +1,52 @@
 'use strict';
+const reviewSection = document.querySelector('.home-reviews');
+if (reviewSection) {
+  const track = reviewSection.querySelector('.home-review-track');
+  const cards = [...track.querySelectorAll('.home-review')];
+  if (cards.length > 1) {
+    const controls = reviewSection.querySelector('.home-review-controls');
+    const previous = controls.querySelector('[data-review-previous]');
+    const next = controls.querySelector('[data-review-next]');
+    const dotList = controls.querySelector('.home-review-dots');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let active = 0;
+    let target = null;
+    const position = index => cards[index].offsetLeft - cards[0].offsetLeft;
+    const goTo = index => {
+      if (index < 0 || index >= cards.length) return;
+      target = index;
+      track.scrollTo({ left: position(index), behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    };
+    const dots = cards.map((card, index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'home-review-dot';
+      dot.setAttribute('aria-label', `Przejdź do opinii ${index + 1}`);
+      dot.setAttribute('aria-controls', track.id);
+      dot.addEventListener('click', () => goTo(index));
+      dotList.append(dot);
+      return dot;
+    });
+    const updateControls = () => {
+      active = cards.reduce((nearest, card, index) =>
+        Math.abs(position(index) - track.scrollLeft) < Math.abs(position(nearest) - track.scrollLeft)
+          ? index : nearest, 0);
+      if (target === active) target = null;
+      previous.setAttribute('aria-disabled', String(active === 0));
+      next.setAttribute('aria-disabled', String(active === cards.length - 1));
+      dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index === active)));
+    };
+    previous.addEventListener('click', () => goTo((target ?? active) - 1));
+    next.addEventListener('click', () => goTo((target ?? active) + 1));
+    track.addEventListener('scroll', updateControls, { passive: true });
+    track.addEventListener('scrollend', () => { target = null; });
+    track.addEventListener('pointerdown', () => { target = null; });
+    new ResizeObserver(updateControls).observe(track);
+    controls.hidden = false;
+    updateControls();
+  }
+}
+
 if (document.body.classList.contains('page-live')) {
   const header = document.querySelector('.site-header');
   const updateLiveHeaderHeight = () => {
