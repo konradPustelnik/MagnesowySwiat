@@ -785,7 +785,7 @@ dialog::backdrop { background: rgba(31,29,24,.64); }
   font-size: clamp(12px, 1.4vw, 15px);
   line-height: 1.3;
   overflow-wrap: anywhere;
-  text-align: left;
+  text-align: center;
 }
 .home-review-avatar {
   display: grid;
