@@ -4,6 +4,16 @@ if (reviewSection) {
   const track = reviewSection.querySelector('.home-review-track');
   const cards = [...track.querySelectorAll('.home-review')];
   if (cards.length > 1) {
+    const makePreview = card => {
+      const preview = card.cloneNode(true);
+      preview.classList.add('home-review-preview');
+      preview.setAttribute('aria-hidden', 'true');
+      preview.inert = true;
+      return preview;
+    };
+    track.prepend(makePreview(cards.at(-1)));
+    track.append(makePreview(cards[0]));
+
     const controls = reviewSection.querySelector('.home-review-controls');
     const previous = controls.querySelector('[data-review-previous]');
     const next = controls.querySelector('[data-review-next]');
