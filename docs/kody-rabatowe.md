@@ -22,4 +22,4 @@ Po edycji zmień parametr `?v=` przy odpowiednim pliku konfiguracji w HTML danej
 
 Wpisanie poprawnego kodu automatycznie otwiera okienko i pokazuje potwierdzenie pod polem. Błędny lub pusty kod usuwa poprzedni rabat. Kod oraz `Rabat (%)` trafiają do formularza; kod `DOSTAWA` przekazuje dodatkowo `Darmowa dostawa: Tak`. Kalkulator zaokrągla procentowo obniżoną cenę jednostkową do groszy i mnoży ją przez liczbę sztuk.
 
-Konfiguracje są publiczne, bo strona jest statyczna. Przed potwierdzeniem realizacji sprawdź kod i procent z zapytania według listy odpowiedniej oferty. Mechanizm nie weryfikuje liczby użyć kodów ani limitu pierwszych trzech zleceń — dostępność promocji potwierdza właściciel.
+Konfiguracje są publiczne, bo strona jest statyczna. Przed potwierdzeniem realizacji sprawdź kod i procent z zapytania według listy odpowiedniej oferty. Przy rezerwacji z kodem `NA-START` sprawdź, czy zamówienie złożono w 2026 roku. Formularz nie sprawdza roku złożenia zamówienia.
